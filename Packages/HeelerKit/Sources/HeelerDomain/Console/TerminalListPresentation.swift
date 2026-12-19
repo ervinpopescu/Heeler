@@ -90,19 +90,11 @@ package struct TerminalWorkspaceGroup: Identifiable, Equatable {
     /// Agent's. Nil when nothing in the Workspace reports an absolute path.
     package let directory: String?
     package let isCollapsed: Bool
-    /// Git repository key of this Workspace's checkout, when known, so custom
-    /// Workspace groups assigned on a repository card match linked worktrees.
     package let repoKey: String?
-    /// All Workspace ids on this Server that share `repoKey` (main checkout and
-    /// linked worktrees), so reassigning or removing one worktree updates the
-    /// whole repository uniformly across Agents and Terminals.
     package let repoMemberWorkspaceIDs: [String]
 
     package var id: ID { ID(hostID: hostID, workspaceID: workspaceID) }
 
-    /// Prioritized member keys for per-Host custom Workspace group matching
-    /// and mutations: repository stand-in first when present, then this
-    /// Workspace and all sibling checkouts of the same repository on this Server.
     package var groupMemberIDs: [ConsoleWorkspaceSection.ID] {
         let primary = ConsoleWorkspaceSection.ID(hostID: hostID, workspaceID: workspaceID)
         guard let repoKey else { return [primary] }
@@ -189,8 +181,6 @@ package enum TerminalCount {
     }
 }
 
-/// One user-defined Workspace group projected inside a Host section of the
-/// Terminals tab's By Host presentation.
 package struct TerminalWorkspaceCustomGroup: Identifiable, Equatable {
     package let id: ConsoleWorkspaceGroup.ID
     package let name: String
@@ -240,10 +230,7 @@ package struct TerminalHostGroup: Identifiable, Equatable {
     package let opensConnectionDetail: Bool
     /// Each Server's Workspaces in its own order, Server after Server.
     package let workspaces: [TerminalWorkspaceGroup]
-    /// User-defined Workspace groups on this Host that have at least one
-    /// visible Workspace card.
     package let workspaceGroups: [TerminalWorkspaceCustomGroup]
-    /// Workspaces on this Host not assigned to any custom group.
     package let ungroupedWorkspaces: [TerminalWorkspaceGroup]
     package let isCollapsed: Bool
 
